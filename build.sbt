@@ -49,7 +49,7 @@ lazy val `zio-uuid` =
         "dev.zio"            %% "zio-prelude" % "1.0.0-RC48",
         "dev.zio"            %% "zio-json"    % "1.1.1"    % Optional,
         "dev.zio"            %% "zio-test"    % zioVersion % Test,
-        "org.scalameta"      %% "munit"       % "1.3.6"    % Test,
+        "org.scalameta"      %% "munit"       % "1.3.7"    % Test,
         "com.github.poslegm" %% "munit-zio"   % "0.4.1"    % Test,
       ),
       testFrameworks += new TestFramework("zio.test.sbt.ZTestFramework"),
