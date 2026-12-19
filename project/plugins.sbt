@@ -1,6 +1,6 @@
 addSbtPlugin("com.timushev.sbt" % "sbt-updates"    % "0.7.1")
 addSbtPlugin("ch.epfl.scala"    % "sbt-scalafix"   % "0.14.9")
 addSbtPlugin("org.scalameta"    % "sbt-scalafmt"   % "2.6.2")
-addSbtPlugin("org.scoverage"    % "sbt-scoverage"  % "2.4.4")
+addSbtPlugin("org.scoverage"    % "sbt-scoverage"  % "2.4.5")
 addSbtPlugin("org.typelevel"    % "sbt-tpolecat"   % "0.5.7")
 addSbtPlugin("com.github.sbt"   % "sbt-ci-release" % "1.12.1")
