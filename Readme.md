@@ -82,6 +82,10 @@ Uniqueness and monotonicity are only guaranteed **per generator instance**. Each
 state in a `Ref`, so providing the layer more than once gives you independent generators, and the
 UUIDs they produce are no longer monotonically increasing relative to each other.
 
+When a generator creates more UUIDs in one millisecond than its sequence can count (4,096 for UUIDv7 and TypeIDs,
+16,384 for UUIDv1 and UUIDv6), it continues with the next millisecond. Under a high load, the timestamp of the UUIDs can
+therefore be slightly ahead of the clock.
+
 Do **not** do this — each `provideLayer` builds a fresh generator:
 
 ```scala

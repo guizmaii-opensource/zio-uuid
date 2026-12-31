@@ -129,9 +129,9 @@ object UUIDGenerator {
   val live: ULayer[UUIDGenerator] =
     ZLayer.fromZIO {
       for {
-        v1 <- buildGenerator(UUIDBuilder.buildUUIDv1)
-        v6 <- buildGenerator(UUIDBuilder.buildUUIDv6)
-        v7 <- buildGenerator(UUIDBuilder.buildUUIDv7)
+        v1 <- buildGenerator(UUIDBuilder.buildUUIDv1, UUIDBuilder.MaxSequenceV1)
+        v6 <- buildGenerator(UUIDBuilder.buildUUIDv6, UUIDBuilder.MaxSequenceV6)
+        v7 <- buildGenerator(UUIDBuilder.buildUUIDv7, UUIDBuilder.MaxSequenceV7)
       } yield new UUIDGeneratorLive(v1, v6, v7)
     }
 

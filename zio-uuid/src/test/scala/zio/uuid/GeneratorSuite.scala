@@ -18,8 +18,9 @@ package zio.uuid
 
 import munit.ZSuite
 import zio.uuid.types.{UUIDv1, UUIDv6, UUIDv7}
-import zio.ZIO
+import zio.{Clock, ZIO}
 
+import java.time.{Instant, ZoneOffset}
 import java.util.UUID
 
 class GeneratorSuite extends ZSuite {
@@ -55,6 +56,48 @@ class GeneratorSuite extends ZSuite {
     ).provideLayer(UUIDGenerator.live)
   }
 
+  testZ("UUIDv1 uses the next millisecond when its sequence is full") {
+    (
+      for {
+        uuids <- ZIO.withClock(fixedClock)(UUIDGenerator.live.build.flatMap(env => genN(env.get.uuidV1, 16385)))
+        // The timestamp of a UUIDv1 counts intervals of 100 nanoseconds
+        first  = UUIDv1.unwrap(uuids(0)).timestamp()
+        _     <- ZIO.succeed(assertEquals(UUIDv1.unwrap(uuids(16383)).timestamp(), first))
+        _     <- ZIO.succeed(assertEquals(UUIDv1.unwrap(uuids(16384)).timestamp(), first + 10000))
+      } yield ()
+    ).provideLayer(zio.Scope.default)
+  }
+
+  testZ("UUIDv6 stay sorted when more than 16,384 are generated in the same millisecond") {
+    (
+      for {
+        uuids <- ZIO.withClock(fixedClock)(UUIDGenerator.live.build.flatMap(env => genN(env.get.uuidV6, 40000)))
+        _     <- assertAllUnique(uuids)
+        _     <- assertSorted(uuids)
+      } yield ()
+    ).provideLayer(zio.Scope.default)
+  }
+
+  testZ("UUIDv7 stay sorted when more than 4,096 are generated in the same millisecond") {
+    (
+      for {
+        uuids <- ZIO.withClock(fixedClock)(UUIDGenerator.live.build.flatMap(env => genN(env.get.uuidV7, 10000)))
+        _     <- assertAllUnique(uuids)
+        _     <- assertSorted(uuids)
+      } yield ()
+    ).provideLayer(zio.Scope.default)
+  }
+
+  testZ("UUIDv7 use the next millisecond when their sequence is full") {
+    (
+      for {
+        uuids <- ZIO.withClock(fixedClock)(UUIDGenerator.live.build.flatMap(env => genN(env.get.uuidV7, 4097)))
+        _     <- ZIO.succeed(assert(uuids(4095).toString.startsWith("017f22e2-79b0-7fff-")))
+        _     <- ZIO.succeed(assert(uuids(4096).toString.startsWith("017f22e2-79b1-7000-")))
+      } yield ()
+    ).provideLayer(zio.Scope.default)
+  }
+
   testZ("TypeID should generate TypeIds") {
     (
       for {
@@ -71,6 +114,9 @@ class GeneratorSuite extends ZSuite {
       .provideLayer(TypeIDGenerator.live)
       .interceptFailure[IllegalArgumentException]
   }
+
+  private val fixedClock: Clock =
+    Clock.ClockJava(java.time.Clock.fixed(Instant.ofEpochMilli(0x17f22e279b0L), ZoneOffset.UTC))
 
   private def genN[R, E, UUIDvX](gen: ZIO[R, E, UUIDvX], n: Int): ZIO[R, E, Vector[UUIDvX]] =
     ZIO.replicateZIO(n)(gen).map(Vector.from)

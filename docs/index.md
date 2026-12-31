@@ -57,6 +57,10 @@ Uniqueness of generated time-based UUIDs is guaranteed when using the same gener
 
 The generators are stateful! They are using a `Ref` internally to keep track of their internal state.
 
+When a generator creates more UUIDs in one millisecond than its sequence can count (4,096 for UUIDv7 and TypeIDs,
+16,384 for UUIDv1 and UUIDv6), it continues with the next millisecond. Under a high load, the timestamp of the UUIDs can
+therefore be slightly ahead of the clock.
+
 The `UUIDGenerator` and `TypeIDGenerator` companion object are providing accessor functions to ease their usage but, because the generators are stateful,
 the way the generator instance is provided to these functions calls can lead to generated UUIDs/TypeIDs being invalid regarding the RFC.
 
